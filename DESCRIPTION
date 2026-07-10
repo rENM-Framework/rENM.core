@@ -19,3 +19,4 @@ BugReports: https://github.com/rENM-Framework/rENM.core/issues
 Imports:
     utils
 Config/roxygen2/version: 8.0.0
+RoxygenNote: 8.0.0

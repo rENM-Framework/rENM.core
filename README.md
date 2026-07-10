@@ -16,6 +16,7 @@
 | `get_species_info()` | Retrieve standardized metadata for a species by alpha code |
 | `show_species()` | Inspect the species table for a project |
 | `show_variables()` | Inspect the environmental variables table for a project |
+| `check_species()` | Audit the species table for complete, valid records |
 
 ## Installation
 

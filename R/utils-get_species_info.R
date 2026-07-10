@@ -19,7 +19,7 @@
 #'
 #' Regardless of source column names, the returned data frame always uses
 #' these names: \code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS},
-#' \code{EBD.RANGE}, \code{GAP.RANGE}. The same normalization logic is used to
+#' \code{GAP.RANGE}, \code{COMMENT}. The same normalization logic is used to
 #' locate these columns in the source file.
 #'
 #' @param alpha_code Character scalar. Four-letter species alpha code (e.g.,
@@ -29,9 +29,12 @@
 #'   (default), resolved via \code{\link{rENM_project_dir}} (argument, \code{rENM.project_dir} option, \code{RENM_PROJECT_DIR} environment
 #'   variable).
 #'
-#' @return A one-row data frame with columns \code{COMMON.NAME},
-#'   \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS}, \code{EBD.RANGE}, and
-#'   \code{GAP.RANGE}. Row names are reset to \code{NULL}.
+#' @return A one-row data frame (class \code{renm_species_info}) with columns
+#'   \code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS},
+#'   \code{GAP.RANGE}, and \code{COMMENT}. Row names are reset to
+#'   \code{NULL}. When auto-printed at the console, it is displayed
+#'   left-justified, matching the style of \code{\link{show_species}}; it
+#'   otherwise behaves exactly like a plain data frame.
 #'
 #' @seealso \code{\link{rENM_project_dir}}, \code{\link{show_species}}
 #'
@@ -105,7 +108,7 @@ get_species_info <- function(alpha_code, project_dir = NULL) {
   # ---------------------------------------------------------------------------
   # Locate and validate required output columns
   # ---------------------------------------------------------------------------
-  wanted      <- c("COMMON.NAME", "SCIENTIFIC.NAME", "EBD.RECORDS", "EBD.RANGE", "GAP.RANGE")
+  wanted      <- c("COMMON.NAME", "SCIENTIFIC.NAME", "EBD.RECORDS", "GAP.RANGE", "COMMENT")
   wanted_norm <- norm(wanted)
   match_idx   <- match(wanted_norm, col_norm, nomatch = 0L)
 
@@ -145,5 +148,27 @@ get_species_info <- function(alpha_code, project_dir = NULL) {
   names(out)    <- wanted
   rownames(out) <- NULL
 
+  # Tag with a class so auto-print renders left-justified (see
+  # print.renm_species_info() below), without affecting data-frame behavior
+  # (subsetting, $, [[, etc.) for programmatic callers.
+  class(out) <- c("renm_species_info", class(out))
+
   out
+}
+
+#' Print a species-info result
+#'
+#' Prints a \code{renm_species_info} object left-justified, matching the
+#' console style of \code{\link{show_species}}.
+#'
+#' @param x A \code{renm_species_info} object, as returned by
+#'   \code{\link{get_species_info}}.
+#' @param ... Ignored. Present for S3 method consistency.
+#'
+#' @return Invisibly returns \code{x}.
+#'
+#' @export
+print.renm_species_info <- function(x, ...) {
+  print(format(as.data.frame(x), justify = "left"), row.names = FALSE, right = FALSE)
+  invisible(x)
 }

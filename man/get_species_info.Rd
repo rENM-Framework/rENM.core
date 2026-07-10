@@ -15,9 +15,12 @@ get_species_info(alpha_code, project_dir = NULL)
 variable).}
 }
 \value{
-A one-row data frame with columns \code{COMMON.NAME},
-\code{SCIENTIFIC.NAME}, \code{EBD.RECORDS}, \code{EBD.RANGE}, and
-\code{GAP.RANGE}. Row names are reset to \code{NULL}.
+A one-row data frame (class \code{renm_species_info}) with columns
+\code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS},
+\code{GAP.RANGE}, and \code{COMMENT}. Row names are reset to
+\code{NULL}. When auto-printed at the console, it is displayed
+left-justified, matching the style of \code{\link{show_species}}; it
+otherwise behaves exactly like a plain data frame.
 }
 \description{
 Reads the project species table (\code{data/_species.csv}) and returns a
@@ -39,7 +42,7 @@ the function errors with the list of available columns.
 
 Regardless of source column names, the returned data frame always uses
 these names: \code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS},
-\code{EBD.RANGE}, \code{GAP.RANGE}. The same normalization logic is used to
+\code{GAP.RANGE}, \code{COMMENT}. The same normalization logic is used to
 locate these columns in the source file.
 }
 \examples{
