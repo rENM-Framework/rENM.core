@@ -30,32 +30,26 @@ remotes::install_local("rENM.core")
 
 ## Getting started
 
-All rENM functions that access project files need to know where your project directory is. The recommended approach for scripts is to pass it explicitly:
+All rENM functions that access project files need to know where your project directory is. Set it once, either persistently in `~/.Renviron` or for the current session:
 
 ``` r
+# persistent: add this line to ~/.Renviron, then restart R
+# RENM_PROJECT_DIR="/path/to/your/rENM/project"
+
+# current session only
+options(rENM.project_dir = "/path/to/your/rENM/project")
+
 library(rENM.core)
 
-proj <- "/path/to/your/rENM/project"
-
 # Inspect species and variables defined for this project
-show_species(project_dir = proj)
-show_variables(project_dir = proj)
+show_species()
+show_variables()
 
 # Retrieve metadata for a single species by its four-letter alpha code
-casp <- get_species_info("CASP", project_dir = proj)
+casp <- get_species_info("CASP")
 ```
 
-For interactive work, you can set the project directory once per session so you don't have to pass it everywhere:
-
-``` r
-options(rENM.project_dir = "/path/to/your/rENM/project")
-# or
-Sys.setenv(RENM_PROJECT_DIR = "/path/to/your/rENM/project")
-
-# Functions then resolve the directory automatically
-show_species()
-get_species_info("CASP")
-```
+Functions in `rENM.core` and `rENM.data` also take a `project_dir` argument that overrides this setting for a single call.
 
 See `?rENM_project_dir` for the full resolution precedence and persistent configuration options.
 
