@@ -22,6 +22,13 @@
 #' \code{GAP.RANGE}, \code{COMMENT}. The same normalization logic is used to
 #' locate these columns in the source file.
 #'
+#' The first four must be present. \code{COMMENT} is optional and is returned
+#' blank when the table does not carry it, so the result has the same shape
+#' whichever schema the species table uses. The v0.1.0 datasets published on
+#' Zenodo have no \code{COMMENT} column; columns they carry and this list does
+#' not, such as \code{EBD.RANGE}, \code{SGCN.STATE} and \code{rENM}, are
+#' ignored.
+#'
 #' @param alpha_code Character scalar. Four-letter species alpha code (e.g.,
 #'   \code{"CASP"}). Case-insensitive; leading/trailing whitespace is trimmed.
 #'
@@ -108,20 +115,29 @@ get_species_info <- function(alpha_code, project_dir = NULL) {
   # ---------------------------------------------------------------------------
   # Locate and validate required output columns
   # ---------------------------------------------------------------------------
-  wanted      <- c("COMMON.NAME", "SCIENTIFIC.NAME", "EBD.RECORDS", "GAP.RANGE", "COMMENT")
-  wanted_norm <- norm(wanted)
-  match_idx   <- match(wanted_norm, col_norm, nomatch = 0L)
+  # COMMENT is optional. The v0.1.0 datasets published on Zenodo carry a
+  # different species-table schema -- COMMON.NAME, SCIENTIFIC.NAME,
+  # ALPHA.CODE, EBD.RECORDS, EBD.RANGE, GAP.RANGE, SGCN.STATE, rENM -- with
+  # no COMMENT column, and requiring it stopped this function on the first
+  # pipeline step for anyone running v0.2.0 software against a v0.1.0
+  # dataset. The table ships inside the dataset, not with the software, so
+  # the reader has to accept both schemas for the two to be mixable at all.
+  # Columns the v0.1.0 schema carries and this one does not are ignored, as
+  # unrecognized columns always have been.
+  required    <- c("COMMON.NAME", "SCIENTIFIC.NAME", "EBD.RECORDS", "GAP.RANGE")
+  optional    <- c("COMMENT")
+  wanted      <- c(required, optional)
+  match_idx   <- match(norm(wanted), col_norm, nomatch = 0L)
 
-  if (any(match_idx == 0L)) {
+  missing_req <- required[match_idx[seq_along(required)] == 0L]
+  if (length(missing_req)) {
     stop(
       "Missing expected column(s) in species table: ",
-      paste(wanted[match_idx == 0L], collapse = ", "),
+      paste(missing_req, collapse = ", "),
       ". Available columns are: ", paste(names(df), collapse = ", "),
       call. = FALSE
     )
   }
-
-  actual_wanted <- names(df)[match_idx]
 
   # ---------------------------------------------------------------------------
   # Filter by alpha code
@@ -144,8 +160,13 @@ get_species_info <- function(alpha_code, project_dir = NULL) {
   # ---------------------------------------------------------------------------
   # Return standardized one-row data frame
   # ---------------------------------------------------------------------------
-  out           <- matches[, actual_wanted, drop = FALSE]
-  names(out)    <- wanted
+  # An absent optional column is returned blank rather than dropped, so the
+  # shape of the result does not vary with the input schema: callers and the
+  # print method see the same columns either way.
+  out <- matches[, names(df)[match_idx[match_idx > 0L]], drop = FALSE]
+  names(out) <- wanted[match_idx > 0L]
+  for (nm in wanted[match_idx == 0L]) out[[nm]] <- ""
+  out           <- out[, wanted, drop = FALSE]
   rownames(out) <- NULL
 
   # Tag with a class so auto-print renders left-justified (see

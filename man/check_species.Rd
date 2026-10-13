@@ -32,8 +32,9 @@ console.
 }
 \description{
 Reads the project species table (\code{data/_species.csv}) and checks each
-row for completeness and validity. A row is \strong{complete} when every
-column except \code{COMMENT} has a non-blank entry. A complete row is
+row for completeness and validity. A row is \strong{complete} when
+\code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{ALPHA.CODE},
+\code{EBD.RECORDS} and \code{GAP.RANGE} all have a non-blank entry. A complete row is
 additionally \strong{valid} when its \code{EBD.RECORDS} entry matches
 (exactly) a directory name under \code{<project_dir>/data/ebird} and its
 \code{GAP.RANGE} entry matches (exactly) a directory name under
@@ -46,14 +47,18 @@ any complete record.
 
 Column names are normalized to uppercase with punctuation removed before
 matching, so minor variations (e.g., \code{EBD.RECORDS} vs
-\code{EBD_RECORDS}) are handled automatically. The \code{EBD.RECORDS},
-\code{GAP.RANGE}, and \code{COMMENT} columns must be present; all other
-columns in the table are treated as required for completeness.
+\code{EBD_RECORDS}) are handled automatically. The \code{EBD.RECORDS} and
+\code{GAP.RANGE} columns must be present. \code{COMMENT} is optional, and
+any other column the table carries is reported but not required.
 
 \strong{Completeness vs. validity}
 
 Completeness only checks that a value is present (non-\code{NA}, non-blank
-after trimming whitespace) in every column except \code{COMMENT}. Validity
+after trimming whitespace) in the five columns named above, which are the
+ones that decide whether a species can run. Checking every column instead
+would report every row of a v0.1.0 species table as incomplete, because
+that schema carries columns the pipeline never reads and leaves empty.
+Validity
 additionally requires that, for complete rows, the \code{EBD.RECORDS} and
 \code{GAP.RANGE} values correspond exactly to existing subdirectory names.
 A row that is complete but references a missing directory is reported as

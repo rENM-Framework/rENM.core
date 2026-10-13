@@ -44,6 +44,13 @@ Regardless of source column names, the returned data frame always uses
 these names: \code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{EBD.RECORDS},
 \code{GAP.RANGE}, \code{COMMENT}. The same normalization logic is used to
 locate these columns in the source file.
+
+The first four must be present. \code{COMMENT} is optional and is returned
+blank when the table does not carry it, so the result has the same shape
+whichever schema the species table uses. The v0.1.0 datasets published on
+Zenodo have no \code{COMMENT} column; columns they carry and this list does
+not, such as \code{EBD.RANGE}, \code{SGCN.STATE} and \code{rENM}, are
+ignored.
 }
 \examples{
 \dontrun{

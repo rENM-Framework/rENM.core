@@ -1,8 +1,9 @@
 #' Audit the project species table for complete, valid records
 #'
 #' Reads the project species table (\code{data/_species.csv}) and checks each
-#' row for completeness and validity. A row is \strong{complete} when every
-#' column except \code{COMMENT} has a non-blank entry. A complete row is
+#' row for completeness and validity. A row is \strong{complete} when
+#' \code{COMMON.NAME}, \code{SCIENTIFIC.NAME}, \code{ALPHA.CODE},
+#' \code{EBD.RECORDS} and \code{GAP.RANGE} all have a non-blank entry. A complete row is
 #' additionally \strong{valid} when its \code{EBD.RECORDS} entry matches
 #' (exactly) a directory name under \code{<project_dir>/data/ebird} and its
 #' \code{GAP.RANGE} entry matches (exactly) a directory name under
@@ -15,14 +16,18 @@
 #'
 #' Column names are normalized to uppercase with punctuation removed before
 #' matching, so minor variations (e.g., \code{EBD.RECORDS} vs
-#' \code{EBD_RECORDS}) are handled automatically. The \code{EBD.RECORDS},
-#' \code{GAP.RANGE}, and \code{COMMENT} columns must be present; all other
-#' columns in the table are treated as required for completeness.
+#' \code{EBD_RECORDS}) are handled automatically. The \code{EBD.RECORDS} and
+#' \code{GAP.RANGE} columns must be present. \code{COMMENT} is optional, and
+#' any other column the table carries is reported but not required.
 #'
 #' \strong{Completeness vs. validity}
 #'
 #' Completeness only checks that a value is present (non-\code{NA}, non-blank
-#' after trimming whitespace) in every column except \code{COMMENT}. Validity
+#' after trimming whitespace) in the five columns named above, which are the
+#' ones that decide whether a species can run. Checking every column instead
+#' would report every row of a v0.1.0 species table as incomplete, because
+#' that schema carries columns the pipeline never reads and leaves empty.
+#' Validity
 #' additionally requires that, for complete rows, the \code{EBD.RECORDS} and
 #' \code{GAP.RANGE} values correspond exactly to existing subdirectory names.
 #' A row that is complete but references a missing directory is reported as
@@ -117,7 +122,10 @@ check_species <- function(project_dir = NULL) {
   gap_col     <- find_col("GAPRANGE")
   comment_col <- find_col("COMMENT")
 
-  missing_req <- c("EBD.RECORDS", "GAP.RANGE", "COMMENT")[c(is.na(ebd_col), is.na(gap_col), is.na(comment_col))]
+  # COMMENT is optional, as in get_species_info(): the published v0.1.0
+  # datasets carry a species table without it, and requiring it made this
+  # function unusable against them.
+  missing_req <- c("EBD.RECORDS", "GAP.RANGE")[c(is.na(ebd_col), is.na(gap_col))]
   if (length(missing_req)) {
     stop(
       "Missing expected column(s) in species table: ",
@@ -128,9 +136,19 @@ check_species <- function(project_dir = NULL) {
   }
 
   # ---------------------------------------------------------------------------
-  # Completeness: every column except COMMENT must have a non-blank entry
+  # Completeness: the columns that decide whether a row can actually run
   # ---------------------------------------------------------------------------
-  check_cols <- setdiff(names(df), comment_col)
+  # Checked against a named set rather than "every column except COMMENT".
+  # On a v0.2.0 table those are the same five columns, so nothing changes
+  # there. On the published v0.1.0 tables they are not: EBD.RANGE and rENM
+  # are empty in every row and SGCN.STATE is empty in several, none of which
+  # has any bearing on whether the species will run, so the old rule would
+  # have reported every row incomplete. Completeness now means what the
+  # pipeline needs, not how many columns the file happens to carry.
+  core_cols  <- c("COMMONNAME", "SCIENTIFICNAME", "ALPHACODE",
+                  "EBDRECORDS", "GAPRANGE")
+  check_cols <- names(df)[col_norm %in% core_cols]
+  check_cols <- setdiff(check_cols, comment_col)
   entry_ok   <- vapply(
     df[check_cols],
     function(col) !is.na(col) & nzchar(trimws(as.character(col))),
