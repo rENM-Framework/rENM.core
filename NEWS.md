@@ -1,3 +1,5 @@
+# rENM.core 0.2.0.9000
+
 # rENM.core 0.2.0
 * `get_species_info()` and `check_species()` read the v0.1.0 species-table
   schema as well as the current one. Both required a `COMMENT` column, which
