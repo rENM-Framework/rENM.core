@@ -1,6 +1,6 @@
 # rENM.core
 
-![rENM](https://img.shields.io/badge/rENM-framework-blue) ![module](https://img.shields.io/badge/module-core-informational) [![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.20787447.svg)](https://doi.org/10.5281/zenodo.20787447)
+![rENM](https://img.shields.io/badge/rENM-framework-blue) ![module](https://img.shields.io/badge/module-core-informational) [![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.20787446.svg)](https://doi.org/10.5281/zenodo.20787446)
 
 **Core infrastructure for the rENM Framework**
 
@@ -22,7 +22,7 @@
 
 ``` r
 # From GitHub
-remotes::install_github("rENM-Framework/rENM.core")
+remotes::install_github("rENM-Framework/rENM.core@v0.2.0")
 
 # From a local source directory
 remotes::install_local("rENM.core")
